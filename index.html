@@ -442,7 +442,10 @@ label{color:#B8B2A8}input,select,textarea,.sbar{background:#171920;color:#F2EEE6
 <div class="wrap">
   <header>
     <div><h1>Toko Kue Dapur Nenek Kutai</h1><p id="tgl"></p></div>
-    <button class="today" id="todayBtn" aria-label="Lihat rincian penjualan hari ini"><small>Penjualan hari ini</small><b id="todayTotal">Rp0</b><small>Ketuk untuk rincian</small></button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="today" id="posterMenuBtn" style="background:var(--accent-secondary);color:var(--text-primary);min-width:auto" aria-label="Buka Poster Menu Ready"><small>Broadcast</small><b>Poster Menu</b><small>Ready WA</small></button>
+      <button class="today" id="todayBtn" aria-label="Lihat rincian penjualan hari ini"><small>Penjualan hari ini</small><b id="todayTotal">Rp0</b><small>Ketuk untuk rincian</small></button>
+    </div>
   </header>
 
   <section id="v-kasir" class="grid pos">
@@ -655,7 +658,8 @@ const rcHtml=s=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><tit
 .pos-checkout .change b{color:#D8B982}
 @media(min-width:860px){.pos{grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:22px}.pos-checkout{position:sticky;top:18px}.pos .products{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 @media(max-width:680px){.pos-catalog-head{align-items:stretch;flex-direction:column}.pos-search{width:100%;box-sizing:border-box}.pos .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pos .prod{padding:9px}.pos-checkout{padding:17px}}
-</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr>${sTot(s).map(r=>`<div class="l"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Array.isArray(s.payments)?s.payments.map(x=>`<div class="l"><span>${esc(x.method)}</span><span>${rp(x.amount)}</span></div>`).join(''):''}<hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
+</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr>${sTot(s).map(r=>`<div class="l"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Array.isArray(s.payments)?s.payments.map(x=>`<div class="l"><span>${esc(x.method)}</span><span>${rp(x.amount)}</span></div>`).join(''):''}<hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script>
+</body></html>`;
 function rcPng(s){return new Promise(res=>{
   const sc=2,W=380,M=18,PW=W-M*2,PX=M+20,TW=PW-40;
   const fnt=(w,z)=>`${w} ${z}px 'Courier New',Courier,monospace`,F=fnt('400',13);
@@ -1581,6 +1585,86 @@ if(dip)showInst();
 })();
 
 render();
+</script>
+<script>
+(function(){
+  const STORAGE_KEY='dnk_poster_ready_v1',ROOT_ID='dnk-pm-root';
+  const SEED_READY=[
+    {id:'rg-orig',category:'Roti Gembong',name:'Gembong Original',price:15000,ready:true},
+    {id:'rg-cj',category:'Roti Gembong',name:'Gembong Cokelat Keju',price:20000,ready:true},
+    {id:'kb-at',category:'Kue Basah',name:'Amparan Tatak',price:12000,ready:true},
+    {id:'kb-sm',category:'Kue Basah',name:'Sari Muka',price:12000,ready:true},
+    {id:'kb-ps',category:'Kue Basah',name:'Putri Selat',price:12000,ready:true},
+    {id:'kb-bc',category:'Kue Basah',name:'Brownis Caramel',price:18000,ready:true}
+  ];
+  const fmtRp=n=>'Rp'+(Number(n)||0).toLocaleString('id-ID');
+  const todayStr=()=>{try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Makassar',day:'2-digit',month:'2-digit',year:'numeric'}).formatToParts(new Date());return `${p.find(x=>x.type==='day').value}/${p.find(x=>x.type==='month').value}/${p.find(x=>x.type==='year').value}`}catch(_){return new Date().toLocaleDateString('id-ID')}};
+  function loadState(){
+    try{const r=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(r&&Array.isArray(r.items))return Object.assign({date:'',wa:'',hideSoldOut:true,note:'Fresh dari oven • Order via WA'},r)}catch(_){}
+    const fromStore=Array.isArray(window.S&&S.products)&&S.products.length?S.products.map(p=>({
+      id:'p-'+p.id,
+      category:/gembong|roti/i.test(p.k||p.n)?'Roti Gembong':'Kue Basah',
+      name:p.n,price:Number(p.h)||0,ready:(Number(p.s)||0)>0
+    })):[];
+    return {date:'',wa:'',hideSoldOut:true,note:'Fresh dari oven • Order via WA',items:fromStore.length?fromStore:SEED_READY.slice()};
+  }
+  let st=loadState(),filter='Semua',mounted=false;
+  const save=()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(st))}catch(_){}};
+  function injectCss(){
+    if(document.getElementById('dnk-pm-css'))return;
+    const s=document.createElement('style');s.id='dnk-pm-css';
+    s.textContent=`#${ROOT_ID}{position:fixed;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.72);overflow:auto}#${ROOT_ID}.show{display:flex}#${ROOT_ID} .box{width:100%;max-width:940px;max-height:92vh;overflow:auto;background:#20232D;color:#F2EEE6;border:1px solid #41434D;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.55)}#${ROOT_ID} .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}#${ROOT_ID} .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}@media(max-width:780px){#${ROOT_ID} .grid2{grid-template-columns:1fr}}#${ROOT_ID} .card{background:#171920;border:1px solid #343640;border-radius:16px;padding:14px}#${ROOT_ID} .row{display:grid;grid-template-columns:auto 1fr 92px auto;gap:8px;align-items:center;padding:8px;border-radius:12px;background:#20232D;margin-bottom:8px}#${ROOT_ID} .row.off{opacity:.58}#${ROOT_ID} .tgl{padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700}#${ROOT_ID} .tgl.on{background:#267B55;color:#fff}#${ROOT_ID} .tgl.no{background:#492A2C;color:#F1A3A3}#${ROOT_ID} .pv{width:100%;max-width:300px;aspect-ratio:9/16;margin:0 auto;display:flex;flex-direction:column;justify-content:space-between;padding:18px 16px;border-radius:16px;background:linear-gradient(180deg,#FAF5EE,#EFE2CE);color:#2C1810;border:2px solid #C7A46A}#${ROOT_ID} .pv h4{font-family:Georgia,serif;text-align:center;font-size:16px;letter-spacing:.08em}#${ROOT_ID} .pv .cat{font-size:10px;font-weight:700;text-transform:uppercase;color:#8A5A33;border-bottom:1px dashed rgba(44,24,16,.25);margin:8px 0 4px}#${ROOT_ID} .pv .item{display:flex;justify-content:space-between;font-size:11.5px;padding:2px 0;background:none;border:0;margin:0;color:#2C1810}#${ROOT_ID} .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}`;
+    document.head.appendChild(s);
+  }
+  function groups(){const g={'Roti Gembong':[],'Kue Basah':[]};st.items.forEach(i=>{if(st.hideSoldOut&&!i.ready)return;(g[i.category]||(g[i.category]=[])).push(i)});return g}
+  function waText(){const d=st.date.trim()||todayStr(),g=groups(),out=[`*DAPUR NENEK KUTAI* — Ready (${d})`,''];Object.keys(g).forEach(k=>{if(!g[k].length)return;out.push(`*${k.toUpperCase()}*`);g[k].forEach(i=>out.push(i.ready?`• ${i.name} — ${fmtRp(i.price)}`:`• ~${i.name}~ (Habis)`));out.push('')});if(st.wa.trim())out.push(`Order WA: ${st.wa.trim()}`);return out.join('\n')}
+  function exportPng(){
+    const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+    const gr=x.createLinearGradient(0,0,0,1920);gr.addColorStop(0,'#FAF5EE');gr.addColorStop(1,'#EFE2CE');x.fillStyle=gr;x.fillRect(0,0,1080,1920);
+    x.strokeStyle='#C7A46A';x.lineWidth=8;x.strokeRect(44,44,992,1832);
+    x.textAlign='center';x.fillStyle='#2C1810';x.font='bold 58px Georgia,serif';x.fillText('DAPUR NENEK KUTAI',540,180);
+    x.fillStyle='#8A5A33';x.font='bold 30px sans-serif';x.fillText('MENU READY • '+(st.date.trim()||todayStr()),540,245);
+    let y=360;const g=groups();
+    Object.keys(g).forEach(k=>{const arr=g[k];if(!arr.length||y>1660)return;x.textAlign='left';x.fillStyle='#8A5A33';x.font='bold 34px sans-serif';x.fillText(k.toUpperCase(),108,y);y+=56;
+      arr.forEach(i=>{if(y>1660)return;x.textAlign='left';x.fillStyle=i.ready?'#2C1810':'#9E8A7C';x.font='bold 36px sans-serif';x.fillText(i.name,108,y);x.textAlign='right';x.fillStyle=i.ready?'#2C1810':'#9E342B';x.fillText(i.ready?fmtRp(i.price):'HABIS',972,y);y+=62});y+=30});
+    x.textAlign='center';x.fillStyle='#5C3A28';x.font='30px sans-serif';x.fillText(st.note||'Fresh dari oven',540,1770);
+    if(st.wa.trim()){x.font='bold 34px sans-serif';x.fillText('WA: '+st.wa.trim(),540,1825)}
+    const a=document.createElement('a');a.download=`Poster-DNK-${(st.date.trim()||todayStr()).replace(/\//g,'-')}.png`;a.href=c.toDataURL('image/png');a.click();
+    if(typeof toast==='function')toast('Poster PNG 9:16 diunduh');
+  }
+  function renderUI(){
+    const root=document.getElementById(ROOT_ID);if(!root)return;
+    const list=st.items.filter(i=>filter==='Semua'?true:filter==='Ready'?i.ready:i.category===filter);
+    root.querySelector('#dnk-pm-rows').innerHTML=list.map(i=>`<div class="row ${i.ready?'':'off'}" data-id="${i.id}"><button type="button" class="tgl ${i.ready?'on':'no'}" data-act="tgl">${i.ready?'READY':'HABIS'}</button><input data-act="n" value="${esc(i.name)}"><input type="number" data-act="p" value="${i.price}" step="500"><button type="button" class="pill" data-act="del">✕</button></div>`).join('');
+    const g=groups();let pv='';
+    Object.keys(g).forEach(k=>{if(!g[k].length)return;pv+=`<div class="cat">${esc(k)}</div>`;g[k].forEach(i=>pv+=`<div class="item"><span>${esc(i.name)}</span><b>${i.ready?fmtRp(i.price):'HABIS'}</b></div>`)});
+    root.querySelector('#dnk-pm-pv').innerHTML=`<div><h4>DAPUR NENEK KUTAI</h4><div style="text-align:center;font-size:10px;color:#5C3A28;margin-top:4px">READY • ${esc(st.date.trim()||todayStr())}</div><div style="margin-top:8px">${pv||'<div style="text-align:center;font-size:11px;margin-top:24px">Belum ada item ready</div>'}</div></div><div style="text-align:center;font-size:10px;color:#5C3A28;border-top:1px solid rgba(199,164,106,.45);padding-top:6px">${esc(st.note)}<br><b>${esc(st.wa||'')}</b></div>`;
+  }
+  function open(){
+    injectCss();
+    if(!mounted){
+      const el=document.createElement('div');el.id=ROOT_ID;
+      el.innerHTML=`<div class="box"><div class="top"><h3>Poster Menu Ready — Roti Gembong &amp; Kue Basah</h3><button type="button" class="pill" id="dnk-pm-x">Tutup ✕</button></div><div class="grid2"><div class="card"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px"><input id="dnk-pm-d" placeholder="Tanggal (opsional)" value="${esc(st.date)}"><input id="dnk-pm-w" placeholder="No. WA" value="${esc(st.wa)}"></div><div class="chips" id="dnk-pm-f">${['Semua','Roti Gembong','Kue Basah','Ready'].map(f=>`<button type="button" class="chip ${filter===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div><label class="swt ${st.hideSoldOut?'on':''}" id="dnk-pm-h" style="margin:6px 0 10px"><span class="trk"><i></i></span><span>Sembunyikan item habis di poster</span></label><div id="dnk-pm-rows" style="max-height:290px;overflow:auto"></div><form id="dnk-pm-add" style="display:grid;grid-template-columns:1fr 96px 124px auto;gap:6px;margin-top:8px"><input id="dnk-n" placeholder="Nama item" required><input id="dnk-p" type="number" placeholder="Harga" required><select id="dnk-c"><option>Roti Gembong</option><option>Kue Basah</option></select><button type="submit" class="pill on">+ Tambah</button></form></div><div class="card" style="display:flex;flex-direction:column;align-items:center"><div class="pv" id="dnk-pm-pv"></div><div class="acts" style="width:100%;max-width:300px"><button type="button" class="pill on" id="dnk-pm-png">Simpan PNG 9:16</button><button type="button" class="pill" id="dnk-pm-wa">Salin Teks WA</button></div></div></div></div>`;
+      document.body.appendChild(el);mounted=true;
+      el.querySelector('#dnk-pm-x').onclick=()=>el.classList.remove('show');
+      el.onclick=e=>{if(e.target===el)el.classList.remove('show')};
+      el.querySelector('#dnk-pm-d').oninput=e=>{st.date=e.target.value;save();renderUI()};
+      el.querySelector('#dnk-pm-w').oninput=e=>{st.wa=e.target.value;save();renderUI()};
+      el.querySelector('#dnk-pm-h').onclick=e=>{st.hideSoldOut=!st.hideSoldOut;e.currentTarget.classList.toggle('on',st.hideSoldOut);save();renderUI()};
+      el.querySelector('#dnk-pm-f').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;filter=b.dataset.f;el.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderUI()};
+      el.querySelector('#dnk-pm-rows').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const it=st.items.find(x=>x.id===r.dataset.id);if(!it)return;const a=e.target.dataset.act;if(a==='tgl'){it.ready=!it.ready;save();renderUI()}if(a==='del'){st.items=st.items.filter(x=>x!==it);save();renderUI()}});
+      el.querySelector('#dnk-pm-rows').addEventListener('input',e=>{const r=e.target.closest('.row');if(!r)return;const it=st.items.find(x=>x.id===r.dataset.id);if(!it)return;if(e.target.dataset.act==='n')it.name=e.target.value;if(e.target.dataset.act==='p')it.price=Number(e.target.value)||0;save();renderUI()});
+      el.querySelector('#dnk-pm-add').onsubmit=e=>{e.preventDefault();const n=el.querySelector('#dnk-n'),p=el.querySelector('#dnk-p'),c=el.querySelector('#dnk-c');st.items.push({id:'i-'+Date.now(),category:c.value,name:n.value.trim(),price:Number(p.value)||0,ready:true});n.value='';p.value='';save();renderUI()};
+      el.querySelector('#dnk-pm-png').onclick=exportPng;
+      el.querySelector('#dnk-pm-wa').onclick=async()=>{try{await navigator.clipboard.writeText(waText())}catch(_){}if(typeof toast==='function')toast('Teks WA disalin')};
+    }
+    renderUI();
+    document.getElementById(ROOT_ID).classList.add('show');
+  }
+  const btn=document.getElementById('posterMenuBtn');
+  if(btn)btn.addEventListener('click',open);
+  window.DNKPosterMenu={open};
+})();
 </script>
 </body>
 </html>
