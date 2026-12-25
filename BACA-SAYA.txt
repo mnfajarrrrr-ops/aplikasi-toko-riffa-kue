@@ -111,3 +111,9 @@ REDESAIN POS V13 — LAYOUT B (KATALOG + CHECKOUT)
   - Service Worker memakai cache baru: dapur-nenek-kutai-v13-premium-dark-pos-b untuk memaksa tampilan POS baru dimuat setelah deploy.
   - Untuk deploy: backup data browser terlebih dahulu, lalu upload/commit ZIP hasil ekstrak ke repo dengan struktur folder yang sama. Deploy satu kali. Jangan clear site data/storage browser.
   - Foto default memerlukan koneksi internet; foto yang sudah diunggah pengguna tersimpan di data aplikasi dan tetap digunakan seperti sebelumnya.
+
+
+PEMBARUAN V14 - PREMIUM INVENTORY POLISH
+- Tampilan stok dirapikan dengan dashboard ringkasan, daftar persediaan yang lebih elegan, status stok, dan kontrol jumlah yang lebih jelas.
+- Fungsi tambah/kurangi stok, edit/hapus produk, pencarian, dan filter kategori tetap menggunakan data lama.
+- Struktur data toko dan penyimpanan browser tidak diubah.
