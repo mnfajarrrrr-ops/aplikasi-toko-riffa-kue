@@ -88,3 +88,14 @@ PEMBARUAN V12 DARI GITHUB / NETLIFY
   - File aplikasi yang berubah: index.html dan sw.js.
   - Pertahankan file pendukung lainnya. Unggah/commit kedua file tersebut dalam satu commit agar Netlify cukup menjalankan satu deploy.
   - Data transaksi lama tetap memakai format lama dan tidak dimigrasikan. Selalu simpan backup sebelum pembaruan.
+
+
+REDESAIN V13 - PREMIUM DARK
+  - Tampilan seluruh aplikasi memakai tema gelap charcoal dengan aksen emas.
+  - Penyegaran visual mencakup navigasi, dashboard/kasir, produk, stok, antrean, timer, status, formulir, dan dialog.
+  - Perubahan V13 berfokus pada CSS dan warna antarmuka. Struktur data, penyimpanan browser, transaksi, stok, antrean, timer, dan fitur Split Payment dipertahankan.
+  - File yang berubah dari paket V12: index.html, sw.js, manifest.webmanifest, dan BACA-SAYA.txt.
+  - Cache PWA diperbarui ke dapur-nenek-v13-premium-dark agar browser mengambil tampilan baru.
+  - Untuk pembaruan melalui GitHub, ganti hanya keempat file tersebut pada lokasi yang sama. Jangan hapus file pendukung lain.
+  - Jangan hapus data situs, jangan clear storage browser, dan pertahankan domain Netlify yang sama agar data lokal perangkat tetap tersedia.
+  - Tetap buat cadangan data sebelum pembaruan.

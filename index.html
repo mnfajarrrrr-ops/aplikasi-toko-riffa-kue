@@ -6,9 +6,9 @@
 <title>Toko Kue Dapur Nenek Kutai</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapur Nenek">
-<meta name="theme-color" content="#FAF9F4">
+<meta name="theme-color" content="#111217">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -413,6 +413,21 @@ body.ncol #appInst{justify-content:center;padding:12px 0}body.ncol #appInst .nl{
  .hrt{position:absolute}
  .pick{padding:6px 0}
 }
+/* ===== V13 PREMIUM DARK — UI ONLY, DATA & LOGIC UNCHANGED ===== */
+:root{--bg-primary:#111217;--bg-surface:#1B1D25;--bg-card-white:#20232D;--accent-primary:#C7A46A;--accent-secondary:#3B342B;--text-primary:#F2EEE6;--text-secondary:#A7A5A0;--border-subtle:#343640;--line:#343640;--stone:#55545A;--track:#343640;--mint:#3B342B;--forest:#C7A46A;--ivory:#20232D;--butter:#292B34;--rose-soft:#292B34;--pist-soft:rgba(199,164,106,.14);--warn:#E2A05C;--warn-soft:#493629;--shadow:0 14px 34px -12px rgba(0,0,0,.48);--shadow-sm:0 7px 20px -10px rgba(0,0,0,.5);color-scheme:dark}
+html,body{background:#111217;color:var(--text-primary)}body{background:radial-gradient(ellipse at 85% -15%,rgba(199,164,106,.09),transparent 38%),var(--bg-primary);color:var(--text-primary)}
+header h1{color:#F4EBDD;letter-spacing:.04em;text-transform:none}header p,#tgl{color:#A7A5A0}header>div:first-child::after{background:linear-gradient(90deg,#C7A46A,transparent)}
+.today{background:linear-gradient(145deg,#D1B27E,#A9824D);color:#171719;border:1px solid rgba(255,255,255,.12);box-shadow:0 12px 26px -12px rgba(199,164,106,.55)}.today small{color:#28231C;opacity:.78}
+nav{background:rgba(27,29,37,.97);border:1px solid #343640;box-shadow:0 18px 42px rgba(0,0,0,.42);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}nav .hi{color:#F0E7D8}nav .sb-hi b,nav .hi span{color:#D7B77F}nav button[id^="n-"]{color:#B7B4AD}nav button[id^="n-"].on{background:linear-gradient(135deg,#C7A46A,#A9824D);color:#171719;box-shadow:0 9px 20px -10px rgba(199,164,106,.75)}nav button[id^="n-"]:not(.on):hover{background:#292B34;color:#F2EEE6}#sbTog{background:#292B34;border-color:#42434C;color:#E8E1D6}.qb{background:#C7A46A;color:#171719;box-shadow:0 0 0 2px #1B1D25}
+.panel,.prod,.ord,.tm,.sheet,.item,.stat{background:var(--bg-card-white);border-color:var(--line);box-shadow:var(--shadow)}.panel,.ord,.tm{color:var(--text-primary)}.panel h2,.sheet h2,.sheet h3{color:#F3EBDD}.prod{background:#20232D}.prod .ico,.ico{background:#292B34}.prod:nth-child(3n+2) .ico{background:rgba(199,164,106,.13)}.prod:nth-child(3n) .ico{background:#292B34}.prod h3,.pi .nm,.item .info b,.line .nm b{color:#F2EEE6}.price,.pi .price,.pd-pr{color:#D7B77F}.prod .row,.line .nm span,.item .info span,.empty,.change,.ord .m,.ord .on{color:#A7A5A0}.item .ico,.item .sm{background:#292B34}.stat{background:linear-gradient(145deg,#242731,#1C1E26)}.stat small{color:#AAA69E}.stat b,.sum b,.ord .ot b{color:#F4EBDD}
+label{color:#B8B2A8}input,select,textarea,.sbar{background:#171920;color:#F2EEE6;border-color:#41434D;box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}input::placeholder,textarea::placeholder{color:#777983}input:focus,textarea:focus,select:focus{background:#1B1D25;border-color:#C7A46A;box-shadow:0 0 0 3px rgba(199,164,106,.16)}.sbar input{background:transparent}.sbar>svg{stroke:#A7A5A0}.sbar .dv{background:#454650}.sbar button{color:#D7B77F}.sbar button.on{background:#3B342B;color:#E4C58E}textarea{background:#171920}
+.btn,.btn.rose,.btn.wa{background:linear-gradient(135deg,#D0B17D,#AE8955);color:#171719;box-shadow:0 9px 20px -11px rgba(199,164,106,.65)}.btn.ghost{background:#292B34;color:#EAE3D8;border:1px solid #454650;box-shadow:none}.btn.wa{background:#267B55;color:#fff}
+.chip,.pill{background:#292B34;border-color:#41434D;color:#C5C1B9}.chip.on,.pill.on,.seg .chip.on{background:#C7A46A;border-color:#C7A46A;color:#171719;box-shadow:0 6px 14px -7px rgba(199,164,106,.5)}.seg{background:#171920;border-color:#393B45}.seg .chip{color:#AAA69E}.quick button{background:#3B342B;color:#E4C58E}.qty button,.sm{background:#292B34;border-color:#454650;color:#EDE5D9}
+.tag{background:#3B342B;color:#E4C58E}.tag.low,.tag.s1{background:#493629;color:#F0B77D}.tag.out{background:#8B403C;color:#fff}.tag.s0{background:#292B34;color:#C5C1B9}.stk2{background:#B28C57;color:#171719;box-shadow:0 6px 14px -4px rgba(0,0,0,.45)}.stk2.low{background:#E2A05C;color:#24190D}.stk2.out{background:#B95B55;color:#fff}.hrt{background:#292B34}.hrt svg{stroke:#E4C58E}.hrt.on svg{fill:#D7B77F}.inc{background:#292B34;color:#E4C58E}.go{background:#C7A46A;color:#171719;box-shadow:0 6px 12px -4px rgba(199,164,106,.4)}.go:hover{background:#D8B77F}
+.modal{background:rgba(4,5,8,.76)}.sheet{background:#20232D;border:1px solid #41434D;color:#F2EEE6}.sheet::before{background:#65636A}.ord .oi,.line,.trow{border-color:#3A3C46}.toast{background:#242731;color:#F2EEE6;border-color:#41434D;box-shadow:0 18px 36px -10px rgba(0,0,0,.65)}.toast .tb{background:#3B342B}.toast .tb svg{stroke:#D7B77F}.al{background:#242731;color:#F2EEE6;border-color:#41434D}.al button{background:#C7A46A;color:#171719}.sel{background:#20232D;border-color:#55545A}.sel.on{background:#C7A46A;border-color:#C7A46A;color:#171719}
+.bgp{color:#A7A5A0}.bgp.on{color:#E4C58E}.bgp canvas{border-color:#41434D;box-shadow:0 0 0 1px #41434D}.bgp.on canvas{border-color:#C7A46A;box-shadow:0 0 0 2px #20232D inset,0 6px 16px -6px rgba(199,164,106,.6)}#appInst{background:#3B342B;color:#E4C58E}#pv{background:#292B34}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #D7B77F;outline-offset:2px}
+@media(hover:hover){.prod:hover:not(.off){border-color:#8C744F;box-shadow:0 18px 32px -10px rgba(0,0,0,.65)}}@media print{html,body{background:#fff!important;color:#000!important}}
+
 </style>
 </head>
 <body>
