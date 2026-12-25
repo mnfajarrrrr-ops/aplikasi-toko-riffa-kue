@@ -99,3 +99,15 @@ REDESAIN V13 - PREMIUM DARK
   - Untuk pembaruan melalui GitHub, ganti hanya keempat file tersebut pada lokasi yang sama. Jangan hapus file pendukung lain.
   - Jangan hapus data situs, jangan clear storage browser, dan pertahankan domain Netlify yang sama agar data lokal perangkat tetap tersedia.
   - Tetap buat cadangan data sebelum pembaruan.
+
+
+REDESAIN POS V13 — LAYOUT B (KATALOG + CHECKOUT)
+  - POS desktop menggunakan dua area: katalog produk di kiri dan panel keranjang/pembayaran di kanan.
+  - Panel checkout tetap terlihat saat katalog digulir pada layar desktop; layar kecil menggunakan susunan vertikal.
+  - Kartu produk menampilkan foto. Foto produk yang sudah tersimpan di data (p.img) selalu diprioritaskan.
+  - Produk yang belum memiliki foto memakai foto bakery online sesuai kategori/nama; jika foto gagal dimuat, kartu tetap menampilkan emoji produk sebagai fallback.
+  - Ditambahkan pencarian nama/kategori di POS; pencarian katalog terpisah dari pencarian stok.
+  - Semua ID elemen, format produk, localStorage tokokue-v1, transaksi, stok, antrean, timer, Split Payment, pembayaran dan struk tidak diubah.
+  - Service Worker memakai cache baru: dapur-nenek-kutai-v13-premium-dark-pos-b untuk memaksa tampilan POS baru dimuat setelah deploy.
+  - Untuk deploy: backup data browser terlebih dahulu, lalu upload/commit ZIP hasil ekstrak ke repo dengan struktur folder yang sama. Deploy satu kali. Jangan clear site data/storage browser.
+  - Foto default memerlukan koneksi internet; foto yang sudah diunggah pengguna tersimpan di data aplikasi dan tetap digunakan seperti sebelumnya.

@@ -438,11 +438,15 @@ label{color:#B8B2A8}input,select,textarea,.sbar{background:#171920;color:#F2EEE6
   </header>
 
   <section id="v-kasir" class="grid pos">
-    <div>
+    <div class="pos-catalog">
+      <div class="pos-catalog-head">
+        <div><h2>Katalog Produk</h2><p>Pilih produk untuk menambahkan ke keranjang</p></div>
+        <label class="pos-search" aria-label="Cari produk"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="posSearch" type="search" placeholder="Cari nama atau kategori…" autocomplete="off"></label>
+      </div>
       <div class="chips" id="chips"></div>
       <div class="products" id="products"></div>
     </div>
-    <div class="panel">
+    <div class="panel pos-checkout">
       <h2>Pesanan</h2>
       <div id="cart"></div>
       <div id="oiBox" style="margin-top:14px"></div>
@@ -520,7 +524,7 @@ let S={products:seed,sales:[],nid:11};
 try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 if(!Array.isArray(S.queue))S.queue=[];if(!S.qn)S.qn=1;if(!Array.isArray(S.timers))S.timers=[];
-let cart={},cat='Semua',view='kasir',q='';
+let cart={},cat='Semua',view='kasir',q='',posQ='';
 const $=id=>document.getElementById(id);
 const todayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 $('tgl').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -540,14 +544,24 @@ function renderHeader(){
   const t=S.sales.filter(s=>s.d===todayKey()).reduce((a,s)=>a+s.t,0);
   $('todayTotal').textContent=rp(t);
 }
+function defaultProductPhoto(p){
+  const n=(String(p.n||'')+' '+String(p.k||'')).toLowerCase();
+  let id='photo-1509440159596-0249088772ff'; // artisan bread
+  if(/cake|kue|cheese|strawberry|velvet|tart|basque/.test(n))id='photo-1578984041665-3e5b7a1b5b2b';
+  else if(/cookie|macaron/.test(n))id='photo-1499636136210-6f4ee915583e';
+  else if(/croissant|pastry|pain|roll|roti/.test(n))id='photo-1555507036-ab1f4038808a';
+  else if(/drink|latte|coffee/.test(n))id='photo-1517701604599-bb29b565090c';
+  return `<img class="product-photo" src="https://images.unsplash.com/${id}?auto=format&fit=crop&w=640&q=80" alt="Foto ${esc(p.n)}" loading="lazy" onerror="this.parentElement.classList.add('photo-missing');this.remove()"><span class="photo-fallback" aria-hidden="true">${esc(p.e||'🍞')}</span>`;
+}
 function renderKasir(){
+  $('posSearch').value=posQ;$('posSearch').oninput=()=>{posQ=$('posSearch').value.trim().toLowerCase();renderKasir()};
   const cats=['Semua',...new Set(S.products.map(p=>p.k))];if(!cats.includes(cat))cat='Semua';
   $('chips').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
   $('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderKasir()});
-  const list=S.products.filter(p=>cat==='Semua'||p.k===cat);
+  const list=S.products.filter(p=>(cat==='Semua'||p.k===cat)&&(!posQ||(p.n+' '+p.k).toLowerCase().includes(posQ)));
   $('products').innerHTML=list.map(p=>{const inCart=cart[p.id]||0;const left=p.s-inCart;
     const si=stockInfo(p.s),fv=PR().fav.includes(p.id),off=left<=0,nm=esc(p.n);
-    return `<div class="prod ${off?'off':''}" data-id="${p.id}"><div class="ico">${ico(p)}<span class="stk2 ${si.c}" role="status" aria-label="Stok ${p.s}, ${si.t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><b>${p.s}</b><small>${si.t}</small></span><button class="hrt ${fv?'on':''}" data-h="${p.id}" aria-label="Favorit ${nm}" aria-pressed="${fv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.8a4.4 4.4 0 0 1 7.5 2.6c0 5.5-7.5 10.1-7.5 10.1Z"/></svg></button>${inCart?`<span class="inc">${inCart} dipilih</span>`:''}</div><div class="pi"><div class="nm"><button class="pick" ${off?'disabled':''} aria-label="Tambah ${nm} ke pesanan">${nm}</button></div><div class="pr"><span class="price">${rp(p.h)}</span><button class="go" data-g="${p.id}" aria-label="Detail ${nm}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>`}).join('');
+    return `<div class="prod ${off?'off':''}" data-id="${p.id}"><div class="ico">${p.img?ico(p):defaultProductPhoto(p)}<span class="stk2 ${si.c}" role="status" aria-label="Stok ${p.s}, ${si.t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg><b>${p.s}</b><small>${si.t}</small></span><button class="hrt ${fv?'on':''}" data-h="${p.id}" aria-label="Favorit ${nm}" aria-pressed="${fv}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.8a4.4 4.4 0 0 1 7.5 2.6c0 5.5-7.5 10.1-7.5 10.1Z"/></svg></button>${inCart?`<span class="inc">${inCart} dipilih</span>`:''}</div><div class="pi"><div class="nm"><button class="pick" ${off?'disabled':''} aria-label="Tambah ${nm} ke pesanan">${nm}</button></div><div class="pr"><span class="price">${rp(p.h)}</span><button class="go" data-g="${p.id}" aria-label="Detail ${nm}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div></div>`}).join('');
   const addP=id=>{const p=S.products.find(x=>x.id==id);if(p&&(cart[id]||0)<p.s){cart[id]=(cart[id]||0)+1;if(navigator.vibrate)navigator.vibrate(10);renderKasir()}};
   $('products').querySelectorAll('.prod').forEach(c=>{c.onclick=e=>{if(e.target.closest('.hrt,.go'))return;addP(c.dataset.id)}});
   $('products').querySelectorAll('.hrt').forEach(b=>b.onclick=e=>{e.stopPropagation();favToggle(+b.dataset.h,b)});
@@ -586,7 +600,51 @@ $('bayarBtn').onclick=()=>{
   render();
 };
 $('lastBtn').onclick=()=>{const s=S.sales[S.sales.length-1];if(s)showReceipt(s);else toast('Belum ada transaksi')};
-const rcHtml=s=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Struk Toko Kue</title><style>@page{size:80mm auto;margin:4mm}body{font:13px/1.5 monospace;max-width:72mm;margin:0 auto;color:#000}h1{font-size:18px;text-align:center;margin:0}p{text-align:center;margin:2px 0 8px;font-size:12px}.l{display:flex;justify-content:space-between;gap:8px}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr>${sTot(s).map(r=>`<div class="l"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Array.isArray(s.payments)?s.payments.map(x=>`<div class="l"><span>${esc(x.method)}</span><span>${rp(x.amount)}</span></div>`).join(''):''}<hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
+const rcHtml=s=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Struk Toko Kue</title><style>@page{size:80mm auto;margin:4mm}body{font:13px/1.5 monospace;max-width:72mm;margin:0 auto;color:#000}h1{font-size:18px;text-align:center;margin:0}p{text-align:center;margin:2px 0 8px;font-size:12px}.l{display:flex;justify-content:space-between;gap:8px}hr{border:0;border-top:1px dashed #000;margin:8px 0}
+
+/* ===== V13 POS REDESIGN — PREMIUM DARK LAYOUT B (CATALOG + CHECKOUT) ===== */
+.pos{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.pos-catalog{min-width:0}
+.pos-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 18px}
+.pos-catalog-head h2{font-size:22px;line-height:1.2;margin:0 0 5px;color:var(--text-primary)}
+.pos-catalog-head p{font-size:13px;color:var(--text-secondary);margin:0}
+.pos-search{display:flex;align-items:center;gap:10px;width:min(100%,320px);min-width:180px;padding:0 14px;height:46px;border:1px solid var(--border-subtle);border-radius:14px;background:#1B1D25;color:var(--text-secondary)}
+.pos-search svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
+.pos-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text-primary);font:inherit;font-size:13px}
+.pos-search input::placeholder{color:#777982}
+.pos .chips{margin-bottom:16px}
+.pos .products{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.pos .prod{padding:11px;border-radius:18px;border-color:#343640;background:linear-gradient(180deg,#22252E,#1B1D25);box-shadow:0 8px 20px -12px rgba(0,0,0,.7);cursor:pointer;min-width:0}
+.pos .prod:hover{border-color:rgba(199,164,106,.6);box-shadow:0 14px 28px -14px rgba(199,164,106,.3);transform:translateY(-2px)}
+.pos .ico{height:auto;aspect-ratio:4/3;border-radius:13px;background:#292B34;overflow:hidden}
+.pos .ico img,.pos .ico .product-photo{width:100%;height:100%;display:block;object-fit:cover}.pos .ico .product-photo{position:absolute;inset:0}.pos .photo-fallback{display:none;position:absolute;inset:0;place-items:center;font-size:54px;background:radial-gradient(circle at 35% 30%,#39343A,#242630)}.pos .photo-missing .photo-fallback{display:grid}
+.pos .pi{display:flex;flex-direction:column;gap:9px;padding:1px 3px 2px}
+.pos .nm{min-width:0}
+.pos .pick{width:100%;padding:0;text-align:left;font-size:14px;font-weight:650;line-height:1.35;color:#F2EEE6;background:transparent;border:0;white-space:normal;min-height:36px}
+.pos .pr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pos .price{font-size:15px;color:#D8B982;font-weight:750}
+.pos .go{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(199,164,106,.14);color:#D8B982}
+.pos .stk2{background:#171920;color:#E7D4B2;border:1px solid rgba(199,164,106,.25)}
+.pos .stk2.low{background:#493629;color:#F0B66D}.pos .stk2.out{background:#492A2C;color:#F1A3A3}
+.pos .inc{background:#C7A46A;color:#171719;font-weight:700}
+.pos-checkout{position:relative;background:linear-gradient(180deg,#22252E,#1B1D25);border:1px solid #3A3B43;border-radius:22px;padding:22px;min-width:0}
+.pos-checkout h2{font-size:21px;color:#F2EEE6;margin-bottom:16px}
+.pos-checkout .line{border-color:#343640}
+.pos-checkout .line .nm b{color:#F2EEE6}
+.pos-checkout .qty button{background:#2B2D36;color:#D8B982;border:1px solid #3A3B43;border-radius:9px}
+.pos-checkout .sum{border-top-color:#343640}
+.pos-checkout .sum b{color:#D8B982;font-size:25px}
+.pos-checkout label{color:#A7A5A0}
+.pos-checkout input,.pos-checkout select{background:#171920;color:#F2EEE6;border:1px solid #3A3B43;border-radius:12px}
+.pos-checkout .btn{border-radius:13px;font-weight:700}
+.pos-checkout .btn:not(.rose):not(.ghost){background:linear-gradient(135deg,#D1B27E,#A9824D);color:#171719}
+.pos-checkout .btn.rose{background:#3B342B;color:#E7D4B2;border:1px solid #5B4B37}
+.pos-checkout .btn.ghost{background:#292B34;color:#C5C3BE;border:1px solid #3A3B43}
+.pos-checkout .quick button{background:#302A22;color:#D8B982;border:1px solid #514332}
+.pos-checkout .change b{color:#D8B982}
+@media(min-width:860px){.pos{grid-template-columns:minmax(0,1fr) minmax(330px,390px);gap:22px}.pos-checkout{position:sticky;top:18px}.pos .products{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+@media(max-width:680px){.pos-catalog-head{align-items:stretch;flex-direction:column}.pos-search{width:100%;box-sizing:border-box}.pos .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pos .prod{padding:9px}.pos-checkout{padding:17px}}
+</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr>${sTot(s).map(r=>`<div class="l"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Array.isArray(s.payments)?s.payments.map(x=>`<div class="l"><span>${esc(x.method)}</span><span>${rp(x.amount)}</span></div>`).join(''):''}<hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
 function rcPng(s){return new Promise(res=>{
   const sc=2,W=380,M=18,PW=W-M*2,PX=M+20,TW=PW-40;
   const fnt=(w,z)=>`${w} ${z}px 'Courier New',Courier,monospace`,F=fnt('400',13);
