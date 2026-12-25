@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Toko Kue Dapur Nenek Kutai</title>
+<title>Dapur Nenek Kutai — Premium Emerald</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Dapur Nenek">
-<meta name="theme-color" content="#111217">
+<meta name="theme-color" content="#07513f">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -436,6 +436,79 @@ label{color:#B8B2A8}input,select,textarea,.sbar{background:#171920;color:#F2EEE6
 @media(max-width:760px){#v-stok .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stock-stat{min-height:112px;padding:14px 12px 12px 51px!important}.stock-stat-icon{left:12px;top:16px}.stock-heading{padding:18px;margin-bottom:16px}.stock-mark{width:45px;height:45px;border-radius:14px}.stock-control{min-width:112px}.stock-item{gap:10px!important;padding:12px!important}.stock-photo{width:52px!important;height:52px!important}}
 @media(max-width:480px){.stock-heading p{max-width:245px;font-size:11px}.stock-toolbar-head{margin-bottom:10px}.stock-item{flex-wrap:wrap!important}.stock-info{flex:1 1 calc(100% - 70px)}.stock-control{width:100%;min-width:0;flex-direction:row;justify-content:flex-end;align-items:center;padding-top:9px;border-top:1px solid #343640}.stock-control>small{margin-right:auto}.stock-unit{display:none}.toolbar .btn{font-size:11px;padding:0 12px}.stock-meta{font-size:10px}}
 
+</style>
+<style>
+/* ===== V15 PREMIUM EMERALD EDITION — FULL INTERFACE REDESIGN ===== */
+:root{
+ --bg-primary:#f3f7f2;--bg-surface:#e7efe7;--bg-card-white:#ffffff;
+ --accent-primary:#08785b;--accent-secondary:#b8d9c9;--text-primary:#142c25;
+ --text-secondary:#65776f;--border-subtle:rgba(20,55,43,.10);
+ --bg:#f3f7f2;--surface:#fff;--ink:#142c25;--muted:#65776f;--line:rgba(20,55,43,.10);
+ --rose:#08785b;--rose-soft:#e7f2ec;--pist:#08785b;--pist-soft:#dceee4;
+ --warn:#b46a32;--warn-soft:#fff0df;--butter:#f7f9f5;
+ --shadow:0 14px 38px rgba(19,58,43,.075);--r-card:22px;--r-item:15px;
+ color-scheme:light
+}
+*{box-sizing:border-box}
+body{background:radial-gradient(ellipse at 80% 0%,rgba(184,217,201,.28),transparent 38%),var(--bg-primary);color:var(--ink)}
+.wrap{max-width:1500px;margin:0 auto;padding:30px 30px 56px 166px}
+header{align-items:center;margin-bottom:30px;padding:22px 26px;border:1px solid var(--line);border-radius:25px;background:rgba(255,255,255,.88);box-shadow:var(--shadow)}
+header h1{font-size:clamp(23px,2.4vw,32px);color:#075a45;letter-spacing:-.04em}
+header p{color:var(--muted)}
+.today{background:linear-gradient(135deg,#08785b,#07513f);border-radius:17px;box-shadow:0 8px 20px rgba(8,120,91,.2);min-width:165px}
+nav{background:linear-gradient(180deg,#0b503e,#073d31);border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 44px rgba(5,53,40,.22);border-radius:22px}
+nav .hi{color:#f3fff8}
+nav button{color:rgba(241,255,247,.72);border-radius:13px}
+nav button:hover{background:rgba(255,255,255,.09);color:#fff}
+nav button.on{background:#d7efe1;color:#07533e;box-shadow:inset 3px 0 #b2d7c0}
+nav button.on .ni{color:#07533e}
+nav .ni{color:inherit}
+nav .navt{margin-top:auto;border-top:1px solid rgba(255,255,255,.13);border-radius:0;color:#e4f4eb}
+h1,h2,h3,.serif{color:#183b2e}
+h2{letter-spacing:-.035em}
+.panel,.pos-checkout,.stock-stat,.stat,.card,.tile,.product-card,.queue-card,.timer-card{
+ background:#fff;border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)
+}
+.panel{padding:25px}
+.pos{gap:22px}
+.pos-catalog-head{align-items:flex-end;margin-bottom:17px}
+.pos-catalog-head h2,.stock-heading h2{font-size:clamp(25px,2.5vw,32px);color:#174b38}
+.pos-catalog-head p,.stock-heading p{color:var(--muted)}
+.pos-checkout{position:sticky;top:20px;padding:24px}
+.pos-checkout h2{color:#075a45}
+.products{gap:14px}
+.products>*{border-radius:18px}
+.chips button,.chip{border:1px solid #d7e5dc;background:#fff;color:#476257;border-radius:999px;padding:9px 15px}
+.chips button.on,.chip.on{background:#0b7658;color:#fff;border-color:#0b7658}
+input,select,textarea{border:1px solid #d9e5dd!important;border-radius:12px!important;background:#fbfdfb!important;color:#17372b!important}
+input:focus,select:focus,textarea:focus{border-color:#0b8b67!important;box-shadow:0 0 0 3px rgba(11,139,103,.12)!important;outline:0}
+button.primary,.btn.primary,.pay,.success{background:linear-gradient(135deg,#0a805f,#07563f)!important;color:#fff!important;border-radius:13px!important;box-shadow:0 7px 16px rgba(8,120,91,.15)}
+button{border-radius:12px}
+button:active{transform:translateY(1px)}
+.btn,.sm,.qty button{border-radius:11px}
+.sum{border-top:1px dashed #d7e5dc}
+.sum b{color:#08785b}
+.stock-heading{padding:25px 28px;background:linear-gradient(120deg,#e4f2e9,#f8fbf8 70%);border:1px solid #d4e6da;border-radius:24px;margin-bottom:20px}
+.stock-mark{background:#0a624a!important;color:#fff!important;border-radius:16px!important}
+.stats{gap:14px;margin-bottom:22px}
+.stats>*{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
+.stock-toolbar-head{margin:24px 0 12px}
+.stock-toolbar-head h3{color:#174b38}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+#stokList>*,#antreList>* ,#tmList>*{border-radius:18px}
+#v-antre,#v-timer,#v-status{animation:v15fade .25s ease}
+#v-antre>*,#v-status>*,#v-timer>*{margin-bottom:16px}
+#v-status .panel{margin-bottom:15px}
+.modal .sheet{border:1px solid #dbe8df;box-shadow:0 25px 90px rgba(8,40,28,.25);border-radius:24px}
+.modal{backdrop-filter:blur(8px)}
+.qb{background:#d5f0df;color:#07553f}
+button:focus-visible{outline:3px solid rgba(11,139,103,.35);outline-offset:2px}
+.empty{background:#f7faf7;border:1px dashed #d4e3d8;border-radius:16px}
+@keyframes v15fade{from{opacity:.65;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(min-width:1100px){.wrap{padding-right:38px}.pos{grid-template-columns:minmax(0,1fr) minmax(340px,410px)}}
+@media(max-width:859px){.wrap{padding:18px 16px 105px;margin:0 auto}header{padding:17px;margin-bottom:20px;border-radius:19px}header h1{font-size:23px}.panel{padding:18px}nav{background:#084b39;border-radius:18px}}
+@media(max-width:600px){.wrap{padding:12px 12px 104px}header{align-items:flex-start;gap:10px;padding:15px;margin-bottom:16px}header h1{font-size:20px;line-height:1.15}header p{font-size:11px}.today{min-width:110px;padding:9px 11px;border-radius:13px}.today b{font-size:15px}.today small{font-size:9px}.stock-heading{padding:19px;border-radius:19px}.pos-checkout{position:static}.products{gap:10px}nav{box-shadow:0 -8px 35px rgba(5,53,40,.16)}}
+@media(max-width:380px){header{flex-direction:column;align-items:stretch}.today{text-align:left;width:100%}}
 </style>
 </head>
 <body>
