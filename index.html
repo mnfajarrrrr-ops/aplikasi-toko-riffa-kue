@@ -548,9 +548,10 @@ function renderKasir(){
   calc();
 }
 function calc(){
-  const t=grand(),b=digits($('bayar').value),cash=oi.pay==='Tunai',f=fee();
+  const t=grand(),f=fee(),cash=oi.pay==='Tunai',split=oi.pay==='Split Payment',b=cash?digits($('bayar').value):(split?splitSum(oi.splitPayments):(oi.pay==='Talangan Kurir'?0:t));
+  const splitTotal=$('oi-sp-total');if(splitTotal)splitTotal.textContent=rp(b);const splitLabel=$('oi-sp-label'),splitGap=$('oi-sp-gap');if(splitLabel)splitLabel.textContent=b>=t?'Kembalian':'Kekurangan';if(splitGap)splitGap.textContent=rp(Math.abs(b-t));
   $('kembali').textContent=rp(Math.max(0,b-t));
-  $('bayarBtn').disabled=!(total()>0&&(!cash||b>=t));$('antreBtn').disabled=!(total()>0);
+  $('bayarBtn').disabled=!(total()>0&&(!cash&&!split||b>=t));$('antreBtn').disabled=!(total()>0);
   $('bayarBtn').textContent=oi.pay==='Talangan Kurir'?'Catat talangan':'Bayar';
   $('cashBox').style.display=cash?'':'none';
   const d=discount();$('sumLines').innerHTML=(f>0||d>0)?`<div class="change"><span>Subtotal</span><b>${rp(total())}</b></div>${f>0?`<div class="change"><span>Biaya pengiriman</span><b>${rp(f)}</b></div>`:''}${d>0?`<div class="change"><span>Diskon</span><b style="color:var(--forest)">−${rp(d)}</b></div>`:''}`:'';
@@ -558,11 +559,11 @@ function calc(){
 $('bayar').oninput=e=>{const v=digits(e.target.value);e.target.value=v?v.toLocaleString('id-ID'):'';calc()};
 $('batalBtn').onclick=()=>{cart={};$('bayar').value='';resetOI();renderKasir()};
 $('bayarBtn').onclick=()=>{
-  const sub=total(),t=grand(),cash=oi.pay==='Tunai',b=cash?digits($('bayar').value):(oi.pay==='Talangan Kurir'?0:t);
-  if(!(sub>0&&(!cash||b>=t)))return;
+  const sub=total(),t=grand(),cash=oi.pay==='Tunai',split=oi.pay==='Split Payment',payments=split?splitClean(oi.splitPayments):[],b=cash?digits($('bayar').value):(split?payments.reduce((n,x)=>n+x.amount,0):(oi.pay==='Talangan Kurir'?0:t));
+  if(!(sub>0&&(!cash&&!split||b>=t))|| (split&&!splitValid(payments))) {if(split&&!splitValid(payments))toast('Gunakan minimal dua metode pembayaran yang berbeda');return;}
   const m=oiMsg();if(m){toast(m[0]);const e=$(m[1]);if(e)e.focus();return}
   const items=Object.entries(cart).map(([id,qty])=>{const p=S.products.find(x=>x.id==id);return {n:p.n,q:qty,h:p.h,id:p.id}});
-  const sale=mkSale(items,sub,b);
+  const sale=mkSale(items,sub,b);delete sale.splitPayments;if(split)sale.payments=payments;
   showReceipt(sale);if(navigator.vibrate)navigator.vibrate([18,40,18]);
   items.forEach(i=>{const p=S.products.find(x=>x.id===i.id);if(p)p.s=Math.max(0,p.s-i.q)});
   if(!Array.isArray(S.sales))S.sales=[];
@@ -570,7 +571,7 @@ $('bayarBtn').onclick=()=>{
   render();
 };
 $('lastBtn').onclick=()=>{const s=S.sales[S.sales.length-1];if(s)showReceipt(s);else toast('Belum ada transaksi')};
-const rcHtml=s=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Struk Toko Kue</title><style>@page{size:80mm auto;margin:4mm}body{font:13px/1.5 monospace;max-width:72mm;margin:0 auto;color:#000}h1{font-size:18px;text-align:center;margin:0}p{text-align:center;margin:2px 0 8px;font-size:12px}.l{display:flex;justify-content:space-between;gap:8px}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr><div class="l"><b>Total</b><b>${rp(s.t)}</b></div><div class="l"><span>Diterima</span><span>${rp(s.b)}</span></div><div class="l"><span>Kembalian</span><span>${rp(s.b-s.t)}</span></div><hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
+const rcHtml=s=>`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Struk Toko Kue</title><style>@page{size:80mm auto;margin:4mm}body{font:13px/1.5 monospace;max-width:72mm;margin:0 auto;color:#000}h1{font-size:18px;text-align:center;margin:0}p{text-align:center;margin:2px 0 8px;font-size:12px}.l{display:flex;justify-content:space-between;gap:8px}hr{border:0;border-top:1px dashed #000;margin:8px 0}</style></head><body><h1>Toko Kue</h1><p>Struk #${String(s.id).slice(-5)}<br>${new Date(s.id).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}, ${s.w}</p><hr>${s.items.map(i=>`<div>${esc(i.n)}</div><div class="l"><span>${i.q} x ${rp(i.h)}</span><span>${rp(i.h*i.q)}</span></div>`).join('')}<hr>${sTot(s).map(r=>`<div class="l"><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}${Array.isArray(s.payments)?s.payments.map(x=>`<div class="l"><span>${esc(x.method)}</span><span>${rp(x.amount)}</span></div>`).join(''):''}<hr><p>Terima kasih sudah berbelanja!</p><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`;
 function rcPng(s){return new Promise(res=>{
   const sc=2,W=380,M=18,PW=W-M*2,PX=M+20,TW=PW-40;
   const fnt=(w,z)=>`${w} ${z}px 'Courier New',Courier,monospace`,F=fnt('400',13);
@@ -954,14 +955,14 @@ $('antreBtn').onclick=()=>{
     const sub=total();
     const items=Object.entries(cart).map(([id,qty])=>{const p=S.products.find(x=>x.id==id);return {id:p.id,n:p.n,q:qty,h:p.h}});
     items.forEach(i=>{const p=S.products.find(x=>x.id===i.id);if(p)p.s=Math.max(0,p.s-i.q)});
-    const sb=mkSale(items,sub,0);S.queue.push({id:Date.now(),no,name:$('q-n').value.trim(),items,sub,fee:sb.fee,discount:sb.discount,discType:sb.discType,discVal:sb.discVal,t:sb.t,pay:sb.pay,ship:sb.ship,rcp:sb.rcp,tal:sb.tal,st:0,w:hm()});
+    const sb=mkSale(items,sub,0);S.queue.push({id:Date.now(),no,name:$('q-n').value.trim(),items,sub,fee:sb.fee,discount:sb.discount,discType:sb.discType,discVal:sb.discVal,t:sb.t,pay:sb.pay,splitPayments:sb.splitPayments||[],ship:sb.ship,rcp:sb.rcp,tal:sb.tal,st:0,w:hm()});
     S.qn++;cart={};$('bayar').value='';resetOI();save();closeModal();render();toast('Masuk antrean '+no);
   };
 };
 function payOrder(o){
-  let pay=o.pay||'Tunai';
-  const draw=()=>{const cash=pay==='Tunai';
-    $('sheet').innerHTML=`<h2 class="serif" style="font-size:24px">Bayar ${o.no}</h2><p style="color:var(--muted);font-size:13px">${esc(o.name)}</p>${qInfo(o)}<div class="sum"><span>Total</span><b>${rp(o.t)}</b></div><label style="margin-top:0">Metode pembayaran</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${PAYS.map(m=>`<button class="chip ${pay===m?'on':''}" data-pay="${m}">${m}</button>`).join('')}</div>${cash?`<label for="p-b">Uang diterima</label><input id="p-b" inputmode="numeric" placeholder="0"><div class="quick" id="p-q"></div><div class="change"><span>Kembalian</span><b id="p-k">Rp0</b></div>`:''}<button class="btn" id="p-ok" ${cash?'disabled':''}>${pay==='Talangan Kurir'?'Catat talangan':'Bayar'}</button><button class="btn ghost" id="p-no">Batal</button>`;
+  let pay=o.pay||'Tunai',splitPayments=splitDraft(o.splitPayments).map(x=>({...x,amount:''}));
+  const draw=()=>{const cash=pay==='Tunai',split=pay==='Split Payment';
+    $('sheet').innerHTML=`<h2 class="serif" style="font-size:24px">Bayar ${o.no}</h2><p style="color:var(--muted);font-size:13px">${esc(o.name)}</p>${qInfo(o)}<div class="sum"><span>Total</span><b>${rp(o.t)}</b></div><label style="margin-top:0">Metode pembayaran</label><div class="chips" style="flex-wrap:wrap;overflow:visible">${PAYS.map(m=>`<button class="chip ${pay===m?'on':''}" data-pay="${m}">${m}</button>`).join('')}</div>${cash?`<label for="p-b">Uang diterima</label><input id="p-b" inputmode="numeric" placeholder="0"><div class="quick" id="p-q"></div><div class="change"><span>Kembalian</span><b id="p-k">Rp0</b></div>`:''}${split?`<label>Rincian pembayaran gabungan</label>${splitRows(splitPayments,'p-sp')}<div class="change"><span>Total dibayar</span><b id="p-sp-total">Rp0</b></div><div class="change"><span>Kembalian</span><b id="p-sp-change">Rp0</b></div>`:''}<button class="btn" id="p-ok" ${(cash||split)?'disabled':''}>${pay==='Talangan Kurir'?'Catat talangan':'Bayar'}</button><button class="btn ghost" id="p-no">Batal</button>`;
     $('p-no').onclick=closeModal;
     $('sheet').querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{pay=b.dataset.pay;draw()});
     if(cash){
@@ -971,9 +972,11 @@ function payOrder(o){
       $('p-q').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('p-b').value=Number(b.dataset.n).toLocaleString('id-ID');upd()});
       $('p-b').oninput=e=>{const v=digits(e.target.value);e.target.value=v?v.toLocaleString('id-ID'):'';upd()};
     }
+    if(split){const upd=()=>{const b=splitSum(splitPayments);$('p-sp-total').textContent=rp(b);$('p-sp-change').textContent=rp(Math.max(0,b-o.t));$('p-ok').disabled=b<o.t||!splitValid(splitPayments)};[0,1,2].forEach(i=>{const me=$('p-sp-method-'+i),am=$('p-sp-amount-'+i);if(me)me.onchange=()=>{splitPayments[i].method=me.value};if(am)am.oninput=e=>{const v=digits(e.target.value);splitPayments[i].amount=v?String(v):'';e.target.value=v?v.toLocaleString('id-ID'):'';upd()}});upd()}
     $('p-ok').onclick=()=>{
-      const b=cash?digits($('p-b').value):(pay==='Talangan Kurir'?0:o.t);if(cash&&b<o.t)return;
+      const payments=split?splitClean(splitPayments):[],b=cash?digits($('p-b').value):(split?payments.reduce((n,x)=>n+x.amount,0):(pay==='Talangan Kurir'?0:o.t));if((cash||split)&&b<o.t)return;if(split&&!splitValid(payments)){toast('Gunakan minimal dua metode pembayaran yang berbeda');return;}
       const sale={id:Date.now(),d:todayKey(),w:hm(),items:o.items.map(i=>({n:i.n,q:i.q,h:i.h,id:i.id})),sub:o.sub!=null?o.sub:o.t-(o.fee||0)+(o.discount||0),fee:o.fee||0,discount:o.discount||0,discType:o.discType||'nominal',discVal:o.discVal||0,t:o.t,b,pay,ship:o.ship||'Ambil Sendiri'};
+      if(split)sale.payments=payments;
       if(o.rcp)sale.rcp=o.rcp;
       if(pay==='Talangan Kurir'||o.ship==='Talangan Kurir')sale.tal=o.tal||{kurir:'',nom:o.t,sp:0,sk:0,sd:0};
       if(!Array.isArray(S.sales))S.sales=[];
@@ -1383,20 +1386,26 @@ function bToko(B,P){const s=P.st,bind=(id,k)=>$(id).oninput=e=>{s[k]=e.target.va
   B.querySelectorAll('[data-dt]').forEach(b=>b.onclick=()=>{P.tpl=+b.dataset.dt;save();renderStatus()});B.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{P.mtpl=+b.dataset.dm;save();renderStatus()})}
 
 /* ===== PEMBAYARAN, PENGIRIMAN, TALANGAN KURIR, LAPORAN ===== */
-const PAYS=['Tunai','Transfer Bank','QRIS','Debit','E-Wallet','Talangan Kurir'],SHIPS=['Ambil Sendiri','Kurir Toko','Kurir Online','Talangan Kurir'];
+const PAYS=['Tunai','Split Payment','Transfer Bank','QRIS','Debit','E-Wallet','Talangan Kurir'],SHIPS=['Ambil Sendiri','Kurir Toko','Kurir Online','Talangan Kurir'];
 const TSP=['Belum dibayar','Sudah dibayar'],TSK=['Menunggu','Dalam pengiriman','Terkirim'],TSD=['Belum selesai','Selesai'];
-const OI0=()=>({pay:'Tunai',ship:'Ambil Sendiri',name:'',wa:'',addr:'',kec:'',note:'',fee:'',kurir:'',nom:'',discType:'nominal',discVal:''});
+const SPLIT_METHODS=['Tunai','QRIS','Transfer Bank','Debit','E-Wallet'];
+const OI0=()=>({pay:'Tunai',splitPayments:[{method:'Tunai',amount:''},{method:'QRIS',amount:''},{method:'Transfer Bank',amount:''}],ship:'Ambil Sendiri',name:'',wa:'',addr:'',kec:'',note:'',fee:'',kurir:'',nom:'',discType:'nominal',discVal:''});
+const splitDraft=a=>[0,1,2].map(i=>{const x=Array.isArray(a)?a[i]:null;return {method:SPLIT_METHODS.includes(x&&x.method)?x.method:SPLIT_METHODS[i],amount:x&&x.amount?String(digits(x.amount)):''}});
+const splitClean=a=>(Array.isArray(a)?a:[]).map(x=>({method:SPLIT_METHODS.includes(x.method)?x.method:'Tunai',amount:digits(x.amount)})).filter(x=>x.amount>0);
+const splitSum=a=>splitClean(a).reduce((n,x)=>n+x.amount,0);
+const splitValid=a=>{const v=splitClean(a);return v.length>=2&&new Set(v.map(x=>x.method)).size>=2};
+const splitRows=(a,prefix)=>[0,1,2].map(i=>{const x=(a||[])[i]||{method:SPLIT_METHODS[i]||'Tunai',amount:''};return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:7px 0"><select id="${prefix}-method-${i}">${SPLIT_METHODS.map(m=>`<option value="${m}" ${x.method===m?'selected':''}>${m}</option>`).join('')}</select><input id="${prefix}-amount-${i}" inputmode="numeric" placeholder="Nominal Rp" value="${x.amount?Number(x.amount).toLocaleString('id-ID'):''}"></div>`}).join('');
 let oi=OI0(),rpR='today';
 const isKurir=()=>oi.ship!=='Ambil Sendiri',isTal=()=>oi.pay==='Talangan Kurir'||oi.ship==='Talangan Kurir';
 const fee=()=>isKurir()?digits(oi.fee):0;
 const discount=()=>{const v=digits(oi.discVal);return Math.min(total(),oi.discType==='percent'?Math.round(total()*Math.min(v,100)/100):v)};
 const grand=()=>Math.max(0,total()+fee()-discount());
 function oiMsg(){if(isKurir()&&!oi.addr.trim())return['Alamat lengkap wajib diisi untuk pengiriman kurir','oi-addr'];if(isTal()&&!oi.kurir.trim())return['Isi nama kurir untuk talangan','oi-kurir'];return null}
-function mkSale(items,sub,b){const s={id:Date.now(),d:todayKey(),w:hm(),items,sub,fee:fee(),discount:discount(),discType:oi.discType,discVal:digits(oi.discVal),t:grand(),b,pay:oi.pay,ship:oi.ship};
+function mkSale(items,sub,b){const s={id:Date.now(),d:todayKey(),w:hm(),items,sub,fee:fee(),discount:discount(),discType:oi.discType,discVal:digits(oi.discVal),t:grand(),b,pay:oi.pay,ship:oi.ship};if(oi.pay==='Split Payment')s.splitPayments=splitClean(oi.splitPayments);
   if(isKurir())s.rcp={name:oi.name.trim(),wa:oi.wa.trim(),addr:oi.addr.trim(),kec:oi.kec.trim(),note:oi.note.trim()};
   if(isTal())s.tal={kurir:oi.kurir.trim(),nom:digits(oi.nom)||s.t,sp:0,sk:0,sd:0};return s}
-const sTot=s=>{const a=[],f=s.fee||0,d=s.discount||0,m=s.pay||'Tunai';if(f>0||d>0){a.push(['Subtotal',rp(s.sub!=null?s.sub:s.t-f+d)])}if(f>0)a.push(['Ongkir',rp(f)]);if(d>0)a.push(['Diskon', '-'+rp(d)]);a.push(['Total',rp(s.t),1]);if(m==='Tunai'){a.push(['Diterima',rp(s.b)]);a.push(['Kembalian',rp(s.b-s.t)])}return a};
-const sInfo=s=>{const a=s.pay?[['Pembayaran',s.pay],['Pengiriman',s.ship||'Ambil Sendiri']]:[],r=s.rcp;
+const sTot=s=>{const a=[],f=s.fee||0,d=s.discount||0,m=s.pay||'Tunai';if(f>0||d>0){a.push(['Subtotal',rp(s.sub!=null?s.sub:s.t-f+d)])}if(f>0)a.push(['Ongkir',rp(f)]);if(d>0)a.push(['Diskon', '-'+rp(d)]);a.push(['Total',rp(s.t),1]);if(m==='Tunai'||m==='Split Payment'){a.push(['Total diterima',rp(s.b||0)]);a.push(['Kembalian',rp(Math.max(0,(s.b||0)-s.t))])}return a};
+const sInfo=s=>{const a=s.pay?[['Pembayaran',s.pay],['Pengiriman',s.ship||'Ambil Sendiri']]:[],r=s.rcp;if(Array.isArray(s.payments)&&s.payments.length)s.payments.forEach(x=>a.push([x.method,rp(x.amount)]));
   if(r){if(r.name)a.push(['Penerima',r.name]);if(r.wa)a.push(['WhatsApp',r.wa]);a.push(['Alamat',[r.addr,r.kec].filter(Boolean).join(', ')]);if(r.note)a.push(['Patokan',r.note])}
   if(s.tal){if(s.tal.kurir)a.push(['Kurir',s.tal.kurir]);a.push(['Talangan',rp(s.tal.nom)])}return a};
 const qInfo=o=>{const r=sInfo(o);return r.length?`<div class="on" style="line-height:1.6;margin-bottom:4px">${r.map(x=>`<div><b style="font-weight:600;color:var(--text-primary)">${x[0]}:</b> ${esc(x[1])}</div>`).join('')}</div>`:''};
@@ -1404,13 +1413,14 @@ function resetOI(){oi=OI0();renderOI()}
 function renderOI(){const B=$('oiBox');if(!B)return;
   const ch=(k,v)=>`<button class="chip ${oi[k]===v?'on':''}" data-${k}="${v}">${v}</button>`,wr='flex-wrap:wrap;overflow:visible;margin-bottom:4px',
   fl=(id,l,k,m)=>`<label for="${id}">${l}</label><input id="${id}" ${m?`inputmode="${m}" `:''}value="${esc((k==='fee'||k==='nom')&&oi[k]?Number(oi[k]).toLocaleString('id-ID'):oi[k])}">`;
-  B.innerHTML=`<label style="margin-top:0">Metode pembayaran</label><div class="chips" style="${wr}">${PAYS.map(v=>ch('pay',v)).join('')}</div><label>Pengiriman</label><div class="chips" style="${wr}">${SHIPS.map(v=>ch('ship',v)).join('')}</div><label for="oi-disc-type">Diskon pesanan</label><div style="display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);gap:8px"><select id="oi-disc-type"><option value="nominal" ${oi.discType==='nominal'?'selected':''}>Nominal (Rp)</option><option value="percent" ${oi.discType==='percent'?'selected':''}>Persentase (%)</option></select><input id="oi-disc-val" inputmode="numeric" placeholder="0" value="${oi.discVal?Number(oi.discVal).toLocaleString('id-ID'):''}"></div>`+
+  B.innerHTML=`<label style="margin-top:0">Metode pembayaran</label><div class="chips" style="${wr}">${PAYS.map(v=>ch('pay',v)).join('')}</div>${oi.pay==='Split Payment'?`<label>Rincian pembayaran gabungan</label><p style="font-size:12px;color:var(--muted);margin:0 0 6px">Isi nominal pada metode yang digunakan. Total pembayaran harus sama dengan atau lebih besar dari total pesanan.</p>${splitRows(oi.splitPayments,'oi-sp')}<div class="change"><span>Total dibayar</span><b id="oi-sp-total">${rp(splitSum(oi.splitPayments))}</b></div><div class="change"><span id="oi-sp-label">${splitSum(oi.splitPayments)>=grand()?'Kembalian':'Kekurangan'}</span><b id="oi-sp-gap">${rp(Math.abs(splitSum(oi.splitPayments)-grand()))}</b></div>`:''}<label>Pengiriman</label><div class="chips" style="${wr}">${SHIPS.map(v=>ch('ship',v)).join('')}</div><label for="oi-disc-type">Diskon pesanan</label><div style="display:grid;grid-template-columns:minmax(105px,.8fr) minmax(0,1.2fr);gap:8px"><select id="oi-disc-type"><option value="nominal" ${oi.discType==='nominal'?'selected':''}>Nominal (Rp)</option><option value="percent" ${oi.discType==='percent'?'selected':''}>Persentase (%)</option></select><input id="oi-disc-val" inputmode="numeric" placeholder="0" value="${oi.discVal?Number(oi.discVal).toLocaleString('id-ID'):''}"></div>`+
   (isKurir()?`${fl('oi-name','Nama penerima','name')}${fl('oi-wa','Nomor WhatsApp','wa','tel')}<label for="oi-addr">Alamat lengkap (wajib)</label><textarea id="oi-addr" style="min-height:76px;font-size:16px">${esc(oi.addr)}</textarea>${fl('oi-kec','Kecamatan dan kelurahan','kec')}${fl('oi-note','Catatan atau patokan alamat','note')}${fl('oi-fee','Biaya pengiriman (Rp)','fee','numeric')}`:'')+
   (isTal()?`${fl('oi-kurir','Nama kurir','kurir')}${fl('oi-nom','Nominal uang yang ditalangi (Rp)','nom','numeric')}<p style="font-size:12px;color:var(--muted);margin-top:6px">Kosongkan nominal untuk memakai total pesanan.</p>`:'');
   $('oi-disc-type').onchange=e=>{oi.discType=e.target.value;renderKasir();renderOI()};
   $('oi-disc-val').oninput=e=>{const v=digits(e.target.value);oi.discVal=v?String(v):'';e.target.value=v?v.toLocaleString('id-ID'):'';renderKasir()};
   B.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{oi.pay=b.dataset.pay;if(oi.pay==='Talangan Kurir'&&oi.ship==='Ambil Sendiri')oi.ship='Talangan Kurir';renderOI();renderKasir()});
   B.querySelectorAll('[data-ship]').forEach(b=>b.onclick=()=>{oi.ship=b.dataset.ship;if(oi.ship==='Ambil Sendiri'&&oi.pay==='Talangan Kurir')oi.pay='Tunai';renderOI();renderKasir()});
+  if(oi.pay==='Split Payment'){[0,1,2].forEach(i=>{const me=$('oi-sp-method-'+i),am=$('oi-sp-amount-'+i);if(me)me.onchange=()=>{oi.splitPayments[i].method=me.value};if(am)am.oninput=e=>{const v=digits(e.target.value);oi.splitPayments[i].amount=v?String(v):'';e.target.value=v?v.toLocaleString('id-ID'):'';const t=$('oi-sp-total');if(t)t.textContent=rp(splitSum(oi.splitPayments)) ;calc()}})}
   [['oi-name','name'],['oi-wa','wa'],['oi-addr','addr'],['oi-kec','kec'],['oi-note','note'],['oi-kurir','kurir']].forEach(([id,k])=>{const e=$(id);if(e)e.oninput=ev=>{oi[k]=ev.target.value}});
   ['fee','nom'].forEach(k=>{const e=$('oi-'+k);if(e)e.oninput=ev=>{const v=digits(ev.target.value);oi[k]=v?String(v):'';ev.target.value=v?v.toLocaleString('id-ID'):'';if(k==='fee')renderKasir()}});
 }
@@ -1419,7 +1429,7 @@ function showReport(){
   const L=S.sales.filter(inR).slice().reverse(),sum=(a,f)=>a.reduce((x,s)=>x+f(s),0);
   const grp=(keys,get)=>keys.map(k=>{const a=L.filter(s=>get(s)===k);return{k,n:a.length,t:sum(a,s=>s.t),f:sum(a,s=>s.fee||0)}}).filter(g=>g.n);
   const row=(a,b,c)=>`<div class="trow" style="cursor:default"><div class="d"><b>${a}</b><span>${b}</span></div><b>${c}</b></div>`,h3=t=>`<h3 class="serif disp" style="font-size:18px;margin:20px 0 4px">${t}</h3>`,none='<div class="empty" style="padding:14px 0">Belum ada data.</div>';
-  const byP=grp(PAYS,s=>s.pay||'Tunai'),byS=grp(SHIPS,s=>s.ship||'Ambil Sendiri'),T=L.filter(s=>s.tal),tn=sum(T,s=>s.tal.nom),tb=sum(T.filter(s=>!s.tal.sp),s=>s.tal.nom),id5=s=>String(s.id).slice(-5);
+  const pm=new Map();L.forEach(s=>{const rows=Array.isArray(s.payments)&&s.payments.length?s.payments:[{method:s.pay||'Tunai',amount:s.t}];rows.forEach(x=>{const k=x.method||'Tunai',v=pm.get(k)||{k,n:0,t:0};v.n++;v.t+=Number(x.amount)||0;pm.set(k,v)})});const byP=[...pm.values()],byS=grp(SHIPS,s=>s.ship||'Ambil Sendiri'),T=L.filter(s=>s.tal),tn=sum(T,s=>s.tal.nom),tb=sum(T.filter(s=>!s.tal.sp),s=>s.tal.nom),id5=s=>String(s.id).slice(-5);
   const pl=(s,k,arr,on)=>`<button class="pill ${on?'on':''}" data-ts="${k}:${s.id}">${k==='sd'?arr[s.tal[k]]:(k==='sp'?'Pembayaran':'Pengiriman')+': '+arr[s.tal[k]]}</button>`;
   $('sheet').innerHTML=`<button class="link" id="rp-back" style="font-size:14px;text-decoration:none;margin:-6px 0 6px -6px">‹ Kembali</button><h2 class="serif" style="font-size:24px">Laporan transaksi</h2><div class="seg" style="margin:10px 0 6px">${[['today','Hari ini'],['week','7 hari'],['month','Bulan ini'],['all','Semua']].map(([k,n])=>`<button class="chip ${rpR===k?'on':''}" data-rr="${k}">${n}</button>`).join('')}</div>
 <div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><small>Transaksi</small><b>${L.length}</b></div><div class="stat"><small>Total</small><b style="font-size:20px">${rp(sum(L,s=>s.t))}</b></div></div>

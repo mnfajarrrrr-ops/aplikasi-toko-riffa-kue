@@ -1,0 +1,90 @@
+TOKO KUE DAPUR NENEK KUTAI - PANDUAN PASANG DI NETLIFY
+
+ISI ZIP
+  index.html            aplikasi utama (kasir, stok, antrean, timer, Status WhatsApp)
+  jszip.min.js          pustaka untuk ekspor ZIP poster (sudah disertakan, tidak perlu internet)
+  sw.js                 agar aplikasi bisa dibuka tanpa internet dan notifikasi timer jalan di HP
+  manifest.webmanifest  agar bisa dipasang di layar utama
+  icons/                ikon aplikasi
+  _headers              pengaturan keamanan dan cache Netlify
+  robots.txt            meminta mesin pencari tidak mendaftarkan situs ini (aplikasi kasir bersifat pribadi)
+
+CARA PASANG
+1. Buka https://app.netlify.com/drop lalu masuk (gratis).
+2. Ekstrak ZIP ini dulu, lalu seret FOLDER hasil ekstrak ke kotak yang tersedia.
+   (Netlify Drop juga menerima file ZIP langsung.)
+3. Tunggu beberapa detik sampai muncul alamat situs, misalnya nama-acak.netlify.app.
+   Nama situs bisa diganti di Site configuration > Change site name.
+4. Buka alamat itu di HP, lalu pasang di layar utama:
+   - Android (Chrome): menu titik tiga > Instal aplikasi.
+   - iPhone (Safari): Bagikan > Tambah ke Layar Utama.
+
+Setelah dibuka sekali dengan internet, aplikasi bisa dipakai tanpa internet.
+Huruf Playfair Display dan Plus Jakarta Sans diambil dari Google Fonts saat pertama dibuka,
+lalu disimpan. Kalau pertama kali dibuka tanpa internet, huruf sementara memakai huruf bawaan HP.
+
+PERBARUI APLIKASI
+Unggah ulang versi baru di tab Deploys. Aplikasi memakai versi baru saat dibuka dengan internet.
+Kalau ingin memaksa penyegaran cache lama, ubah angka V di sw.js (contoh dapur-nenek-v11).
+
+DATA
+Data (kue, penjualan, antrean, timer, pengaturan toko) tersimpan di browser HP menurut alamat situs.
+Data dari versi Claude tidak ikut pindah otomatis karena alamatnya berbeda.
+  - Di versi lama: Status > Toko > Cadangan data > Simpan cadangan.
+  - Di situs baru: Status > Toko > Cadangan data > Pulihkan data > pilih file cadangan.
+Buat cadangan secara berkala. Menghapus data browser atau memasang ulang aplikasi menghapus data.
+
+CETAK BLUETOOTH 58mm
+Hanya jalan di Chrome Android, dengan alamat situs https (Netlify sudah https).
+Nyalakan printer thermal, ketuk Cetak struk 58mm (Bluetooth), lalu pilih printer.
+
+PRIVASI
+Situs ini tidak memakai kata sandi. Siapa pun yang tahu alamatnya bisa membukanya, tetapi data toko
+tetap hanya ada di browser masing-masing perangkat. Jangan bagikan alamat situs kalau tidak perlu.
+
+POSTER TEMPLATE DAPUR NENEK KUTAI
+Di Status > Poster ada 4 template brand: Classic Green & Cream, Black Chalkboard, Pink Pastel Bakery,
+dan Natural Wooden Traditional. Agar logo dan maskot chef tampil, unggah gambar aslinya sendiri:
+  - Logo: Status > Toko > Logo toko.
+  - MASKOT chef: Status > Toko > Maskot chef (atau langsung di Status > Poster saat template brand dipilih).
+Gunakan PNG berlatar transparan. Aplikasi memakai gambar apa adanya, tidak menggambar ulang logo atau maskot.
+Slogan bawah bisa dipilih dari 4 pilihan, dan semua teks bisa diubah di Edit teks poster.
+Huruf tulisan tangan untuk slogan (Caveat) diambil dari Google Fonts saat pertama kali dibuka dengan internet.
+
+ANDROID
+Aplikasi ini sudah bisa dipasang seperti aplikasi Android biasa (PWA): tampil layar penuh, ikon di layar utama,
+bisa dibuka tanpa internet, dan tahan lama pada HP. Ketuk dan tahan ikon di layar utama untuk jalan pintas:
+Kasir, Stok, Antrean, Timer, dan Poster Status.
+  - Pasang: buka alamat situs di Chrome Android, ketuk tombol Pasang aplikasi di sidebar (atau menu tiga titik > Instal aplikasi).
+  - Tombol kembali Android menutup jendela yang terbuka, lalu kembali ke Kasir, lalu minta ditekan sekali lagi untuk keluar.
+  - Getar halus saat menambah kue dan saat pembayaran berhasil. Layar tetap menyala selama timer adonan berjalan.
+  - Area sentuh tombol kecil diperluas agar mudah ditekan.
+
+MEMBUAT FILE APK (OPSIONAL)
+Setelah situs aktif di Netlify (alamat https):
+  1. Buka https://www.pwabuilder.com dan tempel alamat situs Anda, lalu tekan Start.
+  2. Pilih Package for stores > Android > Generate package.
+  3. Unduh ZIP hasilnya. Di dalamnya ada file APK untuk dipasang langsung di HP (izinkan pasang dari sumber lain)
+     dan AAB untuk diunggah ke Google Play (perlu akun pengembang Google Play).
+  4. Simpan juga file kunci (signing key) dan sandinya. Jangan sampai hilang, karena dibutuhkan untuk pembaruan.
+APK dibuat sebagai Trusted Web Activity: isinya tetap situs Anda di Netlify, jadi pembaruan cukup dengan unggah ulang ke Netlify.
+Cetak Bluetooth 58mm dan berbagi gambar paling andal di Chrome. Uji dulu di APK sebelum dipakai harian.
+
+FITUR KASIR V11
+  - Diskon transaksi bisa diatur sebagai nominal rupiah atau persentase.
+  - Diskon otomatis mengurangi total setelah ongkir, dibatasi maksimal sebesar subtotal produk.
+  - Rincian diskon tersimpan di transaksi dan antrean, serta tampil pada struk.
+  - Saat memperbarui Netlify, unggah ulang seluruh folder hasil ekstrak. Cache PWA diperbarui ke versi dapur-nenek-v12.
+
+FITUR TAMBAHAN V12
+  - Split Payment: satu transaksi dapat dibayar dengan minimal dua metode berbeda (Tunai, QRIS, Transfer Bank, Debit, E-Wallet).
+  - Nominal tiap metode dicatat terpisah; total pembayaran harus mencukupi total pesanan.
+  - Kembalian atau kekurangan dihitung otomatis.
+  - Rincian metode dan nominal tampil pada struk, termasuk struk Bluetooth, gambar, dan teks WhatsApp.
+  - Laporan metode pembayaran memisahkan nilai transaksi split berdasarkan nominal tiap metode.
+  - Cache PWA diperbarui ke dapur-nenek-v12.
+
+PEMBARUAN V12 DARI GITHUB / NETLIFY
+  - File aplikasi yang berubah: index.html dan sw.js.
+  - Pertahankan file pendukung lainnya. Unggah/commit kedua file tersebut dalam satu commit agar Netlify cukup menjalankan satu deploy.
+  - Data transaksi lama tetap memakai format lama dan tidak dimigrasikan. Selalu simpan backup sebelum pembaruan.
